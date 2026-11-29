@@ -439,6 +439,20 @@
     font-size:.9rem; cursor:pointer; font-weight:600; transition:filter .15s ease;}
   .btn:hover{filter:brightness(1.15);}
   .btn.secondary{background:var(--bark-600);}
+  /* Bouton « maintenir pour confirmer » */
+  .hold-btn{position:relative; isolation:isolate; display:inline-flex; align-items:center; justify-content:center; height:42px; min-width:190px; padding:0 14px; border:1px solid #E5484D; border-radius:10px; background:#FEEBEC; color:#CE2C31; font:inherit; font-size:.9rem; font-weight:600; cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:none; overflow:hidden; outline:none; -webkit-tap-highlight-color:transparent; transition:transform 150ms cubic-bezier(.23,1,.32,1), border-color 150ms, background-color 150ms, color 150ms;}
+  .hold-btn:focus-visible{box-shadow:0 0 0 2px #fff, 0 0 0 4px #E5484D;}
+  .hold-btn[data-input="pointer"]:active{transform:scale(.98);}
+  .hold-btn:disabled{opacity:.5; cursor:not-allowed;}
+  .hold-btn .hold-label,.hold-btn .hold-done{position:relative; display:flex; align-items:center; justify-content:center; gap:6px;}
+  .hold-btn .hold-done{display:none;}
+  .hold-btn .hold-fill{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:0 14px; background:#E5484D; color:#fff; clip-path:inset(0 100% 0 0); transition:clip-path 180ms cubic-bezier(.23,1,.32,1);}
+  .hold-btn.is-holding .hold-fill{clip-path:inset(0 0 0 0); transition:clip-path var(--hold-ms,1600ms) linear;}
+  .hold-btn[data-input="keyboard"] .hold-fill{transition-duration:0ms;}
+  .hold-btn.is-confirmed{background:#E5484D; color:#fff;}
+  .hold-btn.is-confirmed .hold-label,.hold-btn.is-confirmed .hold-fill{display:none;}
+  .hold-btn.is-confirmed .hold-done{display:flex;}
+  @media (prefers-reduced-motion: reduce){ .hold-btn .hold-fill{transition-duration:0ms !important;} }
   .btn.ghost{background:transparent; border:1px solid var(--panel-border); color:var(--text-main);}
   .modal-box .btn.ghost{color:var(--ink); border-color:#E2E2E6;}
   .modal-box .btn.ghost:hover{background:rgba(11,11,12,.06); filter:none;}
@@ -2204,8 +2218,13 @@
         <p style="font-size:.88rem; margin:0 0 10px;" id="settingsLoggedInText">Connecté en tant que <strong id="settingsAccountEmail"></strong>.</p>
         <button class="btn ghost" onclick="logout()" data-i18n="acc_logout">Se déconnecter</button>
         <div class="seat-hide" style="margin-top:14px; padding-top:14px; border-top:1px solid #ECECEE;">
-          <button class="btn" id="deleteAccountBtn" style="background:var(--bad);" onclick="confirmDeleteAccount()" data-i18n="acc_delete">Supprimer mon compte</button>
-          <p style="font-size:.76rem; color:#b45309; margin:8px 0 0;" data-i18n="acc_delete_warning">Ceci efface définitivement ton compte et toute ta progression. Action irréversible.</p>
+          <button type="button" class="hold-btn" id="deleteAccountBtn" aria-describedby="deleteHoldHint">
+            <span class="hold-label" data-i18n="acc_delete">Supprimer le compte</span>
+            <span class="hold-fill" aria-hidden="true" data-i18n="acc_delete">Supprimer le compte</span>
+            <span class="hold-done"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M232.49 80.49l-128 128a12 12 0 0 1-17 0l-56-56a12 12 0 1 1 17-17L96 183 215.51 63.51a12 12 0 0 1 17 17z"/></svg><span data-i18n="acc_delete_done">Confirmé</span></span>
+          </button>
+          <p id="deleteHoldHint" style="font-size:.76rem; color:#6b7280; margin:8px 0 0;" data-i18n="acc_delete_hold">Maintiens le bouton appuyé pour confirmer.</p>
+          <p style="font-size:.76rem; color:#b45309; margin:4px 0 0;" data-i18n="acc_delete_warning">Ceci efface définitivement ton compte et toute ta progression. Action irréversible.</p>
           <div class="auth-msg" id="deleteAccountMsg"></div>
         </div>
       </div>
@@ -2600,7 +2619,7 @@ tf_true:"Vrai", tf_false:"Faux", tf_score:"Score : {a} / {b} (sur {total} affirm
 resume_general_title:"Résumé général — {mat}",
 device_title:"Avant de commencer", device_text:"Tu consultes cette page plutôt sur téléphone ou sur ordinateur ? J'adapte l'affichage en conséquence (tu pourras changer plus tard dans les réglages).", device_phone:"📱 Téléphone", device_computer:"💻 Ordinateur", device_phone_plain:"Téléphone", device_computer_plain:"Ordinateur",
 settings_title:"Réglages", acc_title:"Compte", acc_logged_in_as:"Connecté en tant que {email}.", acc_logout:"Se déconnecter",
-acc_delete:"Supprimer mon compte", acc_delete_warning:"Ceci efface définitivement ton compte et toute ta progression. Action irréversible.",
+acc_delete:"Supprimer le compte", acc_delete_done:"Confirmé", acc_delete_hold:"Maintiens le bouton appuyé pour confirmer.", acc_delete_warning:"Ceci efface définitivement ton compte et toute ta progression. Action irréversible.",
 acc_delete_confirm:"Confirmer la suppression définitive", acc_delete_confirm_msg:"Clique une seconde fois pour confirmer — cette action est irréversible.",
 msg_deleting:"Suppression en cours…", msg_account_deleted:"Compte supprimé.",
 acc_not_logged:"Tu n'es pas connecté(e).", acc_login_cta:"Se connecter / créer un compte",
@@ -2693,7 +2712,7 @@ tf_true:"True", tf_false:"False", tf_score:"Score: {a} / {b} (out of {total} sta
 resume_general_title:"Overview — {mat}",
 device_title:"Before we start", device_text:"Are you using this page mostly on a phone or on a computer? I'll adjust the layout accordingly (you can change this later in settings).", device_phone:"📱 Phone", device_computer:"💻 Computer", device_phone_plain:"Phone", device_computer_plain:"Computer",
 settings_title:"Settings", acc_title:"Account", acc_logged_in_as:"Logged in as {email}.", acc_logout:"Log out",
-acc_delete:"Delete my account", acc_delete_warning:"This permanently erases your account and all your progress. This cannot be undone.",
+acc_delete:"Delete account", acc_delete_done:"Confirmed", acc_delete_hold:"Press and hold the button to confirm.", acc_delete_warning:"This permanently erases your account and all your progress. This cannot be undone.",
 acc_delete_confirm:"Confirm permanent deletion", acc_delete_confirm_msg:"Click a second time to confirm — this action is irreversible.",
 msg_deleting:"Deleting…", msg_account_deleted:"Account deleted.",
 acc_not_logged:"You're not logged in.", acc_login_cta:"Log in / create an account",
@@ -4574,23 +4593,59 @@ async function logout(){
   if(wasSeat){ resetLocalProgress(); location.reload(); }
 }
 
-let deleteAccountArmed = false;
-function confirmDeleteAccount(){
-  const btn = document.getElementById('deleteAccountBtn');
-  const msg = document.getElementById('deleteAccountMsg');
-  if(!deleteAccountArmed){
-    deleteAccountArmed = true;
-    btn.textContent = t('acc_delete_confirm');
-    msg.style.color = 'var(--bad)';
-    msg.textContent = t('acc_delete_confirm_msg');
-    setTimeout(() => {
-      if(deleteAccountArmed){ deleteAccountArmed = false; btn.textContent = t('acc_delete'); msg.textContent = ''; }
-    }, 6000);
-    return;
-  }
-  deleteAccountArmed = false;
-  deleteAccountNow();
+/* Suppression du compte : bouton à maintenir appuyé (port vanilla de HoldToConfirmButton) */
+function initHoldToConfirm(btn, opts){
+  const duration = opts.duration || 1600, resetAfter = opts.resetAfter ?? 1800;
+  let status = 'idle', confirmTimer = null, resetTimer = null, pointerId = null, mode = 'pointer';
+  btn.style.setProperty('--hold-ms', duration + 'ms');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const render = () => {
+    btn.classList.toggle('is-holding', status === 'holding');
+    btn.classList.toggle('is-confirmed', status === 'confirmed');
+    btn.setAttribute('aria-busy', status === 'holding' ? 'true' : 'false');
+    if(reduce) btn.setAttribute('data-input', 'keyboard');
+  };
+  const clearConfirm = () => { if(confirmTimer){ clearTimeout(confirmTimer); confirmTimer = null; } };
+  const complete = () => {
+    if(status !== 'holding') return;
+    clearConfirm(); pointerId = null; status = 'confirmed'; render();
+    opts.onConfirm(mode);
+    if(resetAfter > 0) resetTimer = setTimeout(() => { status = 'idle'; render(); resetTimer = null; }, resetAfter);
+  };
+  const cancel = () => { if(status !== 'holding') return; clearConfirm(); pointerId = null; status = 'idle'; render(); };
+  const start = (input) => {
+    if(btn.disabled || status !== 'idle') return;
+    if(resetTimer){ clearTimeout(resetTimer); resetTimer = null; }
+    mode = input; btn.setAttribute('data-input', reduce ? 'keyboard' : input);
+    status = 'holding'; render();
+    confirmTimer = setTimeout(complete, duration);
+  };
+  const releaseCapture = (id) => { try{ if(btn.hasPointerCapture(id)) btn.releasePointerCapture(id); }catch(e){} };
+  btn.addEventListener('pointerdown', e => {
+    if(!e.isPrimary || e.button !== 0 || btn.disabled) return;
+    pointerId = e.pointerId; try{ btn.setPointerCapture(e.pointerId); }catch(err){}
+    start('pointer');
+  });
+  btn.addEventListener('pointermove', e => {
+    if(status !== 'holding' || pointerId !== e.pointerId) return;
+    const r = btn.getBoundingClientRect(), pad = 8;
+    if(e.clientX < r.left - pad || e.clientX > r.right + pad || e.clientY < r.top - pad || e.clientY > r.bottom + pad){ cancel(); releaseCapture(e.pointerId); }
+  });
+  const end = e => { if(pointerId !== e.pointerId) return; cancel(); releaseCapture(e.pointerId); };
+  btn.addEventListener('pointerup', end);
+  btn.addEventListener('pointercancel', end);
+  btn.addEventListener('lostpointercapture', cancel);
+  btn.addEventListener('blur', cancel);
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+  btn.addEventListener('keydown', e => { if(e.repeat || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); start('keyboard'); });
+  btn.addEventListener('keyup', e => { if(e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); cancel(); });
+  return { reset(){ clearConfirm(); if(resetTimer){ clearTimeout(resetTimer); resetTimer = null; } status = 'idle'; render(); } };
 }
+let deleteHold = null;
+document.addEventListener('DOMContentLoaded', () => {
+  const b = document.getElementById('deleteAccountBtn');
+  if(b) deleteHold = initHoldToConfirm(b, { duration: 1600, resetAfter: 0, onConfirm: () => deleteAccountNow() });
+});
 async function deleteAccountNow(){
   const btn = document.getElementById('deleteAccountBtn');
   const msg = document.getElementById('deleteAccountMsg');
@@ -4605,9 +4660,9 @@ async function deleteAccountNow(){
     hiddenMatieres = []; hiddenModules = {}; customModules = {}; validatedChapters = {};
     await storageSet('hidden-matieres', '[]'); await storageSet('hidden-modules-v2', '{}');
     await storageSet('custom-modules-v2', '{}'); await storageSet('validated-chapters', '{}');
-    setTimeout(() => { closeSettings(); btn.textContent = t('acc_delete'); btn.disabled = false; }, 1200);
+    setTimeout(() => { closeSettings(); btn.disabled = false; if(deleteHold) deleteHold.reset(); msg.textContent = ''; }, 1200);
   }catch(e){
-    btn.disabled = false; btn.textContent = 'Supprimer mon compte';
+    btn.disabled = false; if(deleteHold) deleteHold.reset();
     msg.style.color = 'var(--bad)'; msg.textContent = humanErr(e.message) || 'La suppression a échoué, réessaie.';
   }
 }

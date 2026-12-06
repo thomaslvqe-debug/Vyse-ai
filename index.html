@@ -1399,6 +1399,9 @@
   }
 
   /* ---- page de connexion ---- */
+  #lg3d{position:fixed; inset:0; width:100%; height:100%; border:0; z-index:5; background:#FFFFFF; opacity:0; pointer-events:none; transition:opacity .6s ease;}
+  .landing-page.has3d #lg3d{opacity:1; pointer-events:auto;}
+  .landing-page.has3d > :not(#lg3d){visibility:hidden;}
   .landing-page{position:fixed; inset:0; z-index:200; overflow-y:auto; background:#FFFFFF; color:#0B0B0C; display:flex; align-items:center; justify-content:center; padding:72px 20px 40px; font-family:var(--font-d);}
   .lg-back{position:absolute; left:18px; top:18px; z-index:2;}
   .landing-inner{position:relative; z-index:1; max-width:440px; width:100%; display:flex; flex-direction:column; align-items:stretch; text-align:center; gap:0;
@@ -2015,6 +2018,7 @@
 </script>
 
 <div class="landing-page" id="landingPage">
+  <iframe id="lg3d" title="Connexion à Vyse AI" allow="fullscreen" tabindex="0"></iframe>
   <div class="amb"><i></i><i></i><i></i></div>
   <button class="gbtn sm lg-back" id="landingPresBtn" onclick="openPresentation()">← Présentation</button>
   <div class="landing-inner">
@@ -2654,6 +2658,7 @@ function pwaRefreshUi(){
   set('pwaIosHint', (!installed && ios && !_deferredInstall) ? 'block' : 'none');
   set('pwaPopIos', (!installed && ios && !_deferredInstall) ? 'block' : 'none');
   set('pwaDone', installed ? 'block' : 'none');
+  if(window.vy3dSync) window.vy3dSync();
   set('pwaText', installed ? 'none' : 'block');
   const m=document.getElementById('pwaMem'); if(m) m.textContent = (typeof t==='function'?t(window._vysePersisted ? 'pwa_mem_ok' : 'pwa_mem_std'):'');
 }
@@ -4670,9 +4675,59 @@ async function submitProfAuth(){
   }
 }
 function openPresentation(){ const p = document.getElementById('presPage'); p.classList.add('active'); p.scrollTop = 0; document.body.style.overflow = 'hidden'; }
-function closePresentation(){ document.getElementById('presPage').classList.remove('active'); document.body.style.overflow = ''; }
-function goLogin(){ closePresentation(); const lp = document.getElementById('landingPage'); if(lp) lp.scrollTop = 0;
+function closePresentation(){ document.getElementById('presPage').classList.remove('active'); document.body.style.overflow = ''; vy3dEnsure(); }
+function goLogin(){ vy3dEnsure(); closePresentation(); const lp = document.getElementById('landingPage'); if(lp) lp.scrollTop = 0;
   setTimeout(function(){ const i = document.getElementById('lgStuEmail'); if(i && !appEntered && window.matchMedia('(min-width:901px)').matches) i.focus(); }, 60); }
+
+/* ===== Page de connexion 3D (connexion-3d.html, dans un cadre) ===== */
+let vy3dLoaded = false;
+function vy3dEnsure(){
+  if(vy3dLoaded || appEntered || currentSession) return;
+  const f = document.getElementById('lg3d'); if(!f) return;
+  vy3dLoaded = true; f.src = '/connexion-3d.html';
+}
+function vy3dPost(m){ const f = document.getElementById('lg3d'); if(f && f.contentWindow){ m.type = 'vy3d'; f.contentWindow.postMessage(m, location.origin); } }
+function vy3dSync(){ try{ vy3dPost({ act:'install', can: !!(typeof pwaCanInstall === 'function' && pwaCanInstall()) }); }catch(e){} }
+async function vy3dAuth(d){
+  const f = d.f || {};
+  const set = (id, v, chk) => { const e = document.getElementById(id); if(!e) return; if(chk) e.checked = !!v; else e.value = v == null ? '' : v; };
+  const read = (id) => { const e = document.getElementById(id); const c = e ? e.style.color : ''; return { msg: (e && e.textContent || '').trim(), kind: /bad/.test(c) ? 'bad' : /ok/.test(c) ? 'ok' : 'info' }; };
+  let r;
+  try{
+    if(d.st === 'eleve'){
+      if(d.mode === 'signup'){
+        set('stuSuCode', f.code); set('stuSuPrenom', f.prenom); set('stuSuNom', f.nom); set('stuSuEmail', f.email); set('stuSuPass', f.password); set('stuSuConsent', f.consent, true);
+        await studentSignup(); r = read('stuSignupMsg');
+      }else{
+        set('lgStuEmail', f.email); set('lgStuPass', f.password);
+        await studentEmailLogin('landing'); r = read('landingCodeMsg');
+      }
+    }else{
+      const kind = d.st === 'etab' ? 'etab' : 'prof';
+      applyProfModalKind(kind); setProfAuthMode(d.mode === 'signup' ? 'signup' : 'login');
+      if(kind === 'etab'){ set('etabEmail', f.email); set('etabPw', f.password); set('etabPw2', f.password2); set('etabName', f.etabName); set('etabCode', f.code); set('etabPrivacyConsent', f.consent, true); }
+      else { set('profEmail', f.email); set('profPassword', f.password); set('profPrenom', f.prenom); set('profNom', f.nom); set('profCode', f.code); set('profPrivacyConsent', f.consent, true); }
+      await submitProfAuth(); r = read('profAuthMsg');
+    }
+  }catch(e){ console.error(e); r = { msg: t('msg_generic_error'), kind:'bad' }; }
+  if(currentSession && r.kind !== 'bad') r = { msg: r.msg || 'C’est bon, j’ouvre ton espace…', kind:'ok' };
+  if(!r.msg) r.msg = r.kind === 'bad' ? t('msg_generic_error') : t('msg_wait');
+  r.mood = r.kind === 'bad' ? 'sad' : r.kind === 'ok' ? 'happy' : 'think';
+  return r;
+}
+window.addEventListener('message', async (e) => {
+  const fr = document.getElementById('lg3d');
+  if(!fr || e.source !== fr.contentWindow || e.origin !== location.origin) return;
+  const d = e.data || {}; if(d.type !== 'vy3d') return;
+  if(d.act === 'ready'){ if(!appEntered) document.getElementById('landingPage').classList.add('has3d'); vy3dSync(); return; }
+  if(d.act === 'legal') return openLegalModal();
+  if(d.act === 'contact') return openContactModal();
+  if(d.act === 'pres') return openPresentation();
+  if(d.act === 'install') return pwaInstall();
+  if(d.act === 'forgot'){ openAccount(); setAuthMode('forgot'); const em = String(d.email || ''); if(em.includes('@')) document.getElementById('forgotEmail').value = em; return; }
+  if(d.act === 'auth'){ const r = await vy3dAuth(d); vy3dPost({ act:'res', id:d.id, msg:r.msg, kind:r.kind, mood:r.mood }); }
+});
+setTimeout(() => { if(!appEntered && !document.getElementById('presPage').classList.contains('active')) vy3dEnsure(); }, 1200);
 function presJump(id){ const el = document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); return false; }
 (function(){ const root = document.getElementById('presPage'); if(!root) return; const els = root.querySelectorAll('.rv');
   if(!('IntersectionObserver' in window)){ els.forEach(e=>e.classList.add('in')); return; }

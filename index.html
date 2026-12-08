@@ -1401,7 +1401,15 @@
   /* ---- page de connexion ---- */
   #lg3d{position:fixed; inset:0; width:100%; height:100%; border:0; z-index:5; background:#FFFFFF; opacity:0; pointer-events:none; transition:opacity .6s ease;}
   .landing-page.has3d #lg3d{opacity:1; pointer-events:auto;}
-  .landing-page.has3d > :not(#lg3d){visibility:hidden;}
+  .landing-page > :not(#lg3d):not(#vyBoot){visibility:hidden;}
+  .landing-page.fb3d > :not(#lg3d):not(#vyBoot){visibility:visible;}
+  .landing-page.fb3d #lg3d, .landing-page.fb3d #vyBoot{display:none;}
+  #vyBoot{position:fixed; inset:0; z-index:4; background:#FFFFFF; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px;}
+  #vyBoot .vy-boot-bar{width:140px; height:4px; border-radius:4px; background:#F1EFE6; overflow:hidden;}
+  #vyBoot .vy-boot-bar i{display:block; height:100%; width:42%; border-radius:4px; background:#FFD400; animation:vyBootSlide 1.1s ease-in-out infinite;}
+  .landing-page.has3d #vyBoot .vy-boot-bar i{animation:none;}
+  @keyframes vyBootSlide{0%{transform:translateX(-110%);}100%{transform:translateX(330%);}}
+  @media (prefers-reduced-motion:reduce){ #vyBoot .vy-boot-bar i{animation:none; width:100%;} }
   .landing-page{position:fixed; inset:0; z-index:200; overflow-y:auto; background:#FFFFFF; color:#0B0B0C; display:flex; align-items:center; justify-content:center; padding:72px 20px 40px; font-family:var(--font-d);}
   .lg-back{position:absolute; left:18px; top:18px; z-index:2;}
   .landing-inner{position:relative; z-index:1; max-width:440px; width:100%; display:flex; flex-direction:column; align-items:stretch; text-align:center; gap:0;
@@ -2019,6 +2027,7 @@
 
 <div class="landing-page" id="landingPage">
   <iframe id="lg3d" title="Connexion à Vyse AI" allow="fullscreen" tabindex="0"></iframe>
+  <div id="vyBoot" aria-hidden="true"><div class="vy-boot-bot"></div><div class="vy-boot-bar"><i></i></div></div>
   <div class="amb"><i></i><i></i><i></i></div>
   <button class="gbtn sm lg-back" id="landingPresBtn" onclick="openPresentation()">← Présentation</button>
   <div class="landing-inner">
@@ -2636,6 +2645,7 @@ function vyAlert(msg, expr){
   setTimeout(() => { const b = o.querySelector('.vy-dlg-ok'); if(b) b.focus(); }, 30);
 }
 document.addEventListener('DOMContentLoaded', () => {
+  const vb = document.querySelector('#vyBoot .vy-boot-bot'); if(vb) vb.innerHTML = vyBot('think', 96);
   const c = document.querySelector('#cookieBanner .cookie-bot'); if(c) c.innerHTML = vyBot('wink', 42);
   const i = document.querySelector('#installOverlay .install-bot'); if(i) i.innerHTML = vyBot('love', 50);
 });
@@ -4719,7 +4729,7 @@ window.addEventListener('message', async (e) => {
   const fr = document.getElementById('lg3d');
   if(!fr || e.source !== fr.contentWindow || e.origin !== location.origin) return;
   const d = e.data || {}; if(d.type !== 'vy3d') return;
-  if(d.act === 'ready'){ if(!appEntered) document.getElementById('landingPage').classList.add('has3d'); vy3dSync(); return; }
+  if(d.act === 'ready'){ const lp3 = document.getElementById('landingPage'); if(!appEntered && !lp3.classList.contains('fb3d')) lp3.classList.add('has3d'); vy3dSync(); return; }
   if(d.act === 'legal') return openLegalModal();
   if(d.act === 'contact') return openContactModal();
   if(d.act === 'pres') return openPresentation();
@@ -4727,7 +4737,16 @@ window.addEventListener('message', async (e) => {
   if(d.act === 'forgot'){ openAccount(); setAuthMode('forgot'); const em = String(d.email || ''); if(em.includes('@')) document.getElementById('forgotEmail').value = em; return; }
   if(d.act === 'auth'){ const r = await vy3dAuth(d); vy3dPost({ act:'res', id:d.id, msg:r.msg, kind:r.kind, mood:r.mood }); }
 });
-setTimeout(() => { if(!appEntered && !document.getElementById('presPage').classList.contains('active')) vy3dEnsure(); }, 1200);
+// Le 3D se charge dès l'ouverture (même derrière la présentation) : au clic sur « Se connecter », il est déjà prêt.
+// Repli sur la page classique seulement si WebGL est absent ou si le 3D ne répond pas au bout de 20 s.
+(function(){
+  const lp = document.getElementById('landingPage');
+  let gl = false;
+  try{ const c = document.createElement('canvas'); gl = !!(c.getContext('webgl') || c.getContext('experimental-webgl')); }catch(e){}
+  if(!gl){ if(lp) lp.classList.add('fb3d'); vy3dLoaded = true; return; }
+  setTimeout(() => { if(!appEntered) vy3dEnsure(); }, 300);
+  setTimeout(() => { if(lp && !lp.classList.contains('has3d')) lp.classList.add('fb3d'); }, 20000);
+})();
 function presJump(id){ const el = document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); return false; }
 (function(){ const root = document.getElementById('presPage'); if(!root) return; const els = root.querySelectorAll('.rv');
   if(!('IntersectionObserver' in window)){ els.forEach(e=>e.classList.add('in')); return; }

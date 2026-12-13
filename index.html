@@ -4024,7 +4024,8 @@ async function submitEtabAuth(){
   msg.style.color = '#6b7280'; msg.textContent = t('msg_wait');
   try{
     if(signup){
-      const { data: okCode } = await supabaseClient.rpc('check_etab_code', { p_code: code });
+      const { data: okCode, error: codeErr } = await supabaseClient.rpc('check_etab_code', { p_code: code });
+      if(codeErr) throw codeErr;
       if(okCode !== true) return bad(t('etab_err_invalid'));
       const { error } = await vyseAuth.signUp({ email: ident, password, options: { data: { role:'prof', profCode: code, etab_name: name, consentAt: new Date().toISOString() } } });
       if(error) throw error;
@@ -4060,7 +4061,8 @@ async function submitProfAuth(){
       if(!nom || !prenom || !profCode){ msg.style.color = 'var(--bad)'; msg.textContent = t('msg_need_prof_fields'); return; }
       if(!document.getElementById('profPrivacyConsent').checked){ msg.style.color = 'var(--bad)'; msg.textContent = t('msg_need_privacy_consent'); return; }
       if(password.length < 8){ msg.style.color = 'var(--bad)'; msg.textContent = t('stu_err_weak'); return; }
-      const { data: okCode } = await supabaseClient.rpc('check_prof_code', { p_code: profCode });
+      const { data: okCode, error: codeErr } = await supabaseClient.rpc('check_prof_code', { p_code: profCode });
+      if(codeErr){ msg.style.color = 'var(--bad)'; msg.textContent = humanErr(codeErr.message) || t('msg_generic_error'); return; }
       if(okCode !== true){ msg.style.color = 'var(--bad)'; msg.textContent = t('msg_prof_code_invalid'); return; }
       const { data, error } = await vyseAuth.signUp({
         email, password,
@@ -7209,6 +7211,7 @@ function stuGroupPreview(){
   stuPreviewT = setTimeout(async () => {
     const k = await stuCheckGroup(code);
     if(normClassCode(document.getElementById('stuSuCode').value) !== code) return;
+    if(k && k.limited){ info.classList.remove('ok'); info.classList.add('bad'); info.textContent = k.msg; return; }
     info.classList.toggle('ok', !!k); info.classList.toggle('bad', !k);
     info.textContent = k ? t('stu_group_found', { group: k.class_name, etab: k.etab_name }) : t('stu_err_group');
   }, 350);
@@ -7218,7 +7221,10 @@ async function stuCheckGroup(code){
     const { data, error } = await supabaseClient.rpc('check_class_code', { p_code: code });
     if(error) throw error;
     return (data && data[0]) || null;
-  }catch(e){ console.error('Vérification du code de groupe impossible :', e); return null; }
+  }catch(e){
+    if(/too many requests/i.test(String(e && e.message || ''))) return { limited: true, msg: humanErr(e.message) };
+    console.error('Vérification du code de groupe impossible :', e); return null;
+  }
 }
 async function studentSignup(){
   if(stuAuthBusy) return;
@@ -7236,6 +7242,7 @@ async function studentSignup(){
   stuSay('stuSignupMsg', '', t('msg_checking'));
   try{
     const k = await stuCheckGroup(code);
+    if(k && k.limited){ stuSay('stuSignupMsg', 'bad', k.msg); return; }
     if(!k){ stuSay('stuSignupMsg', 'bad', t('stu_err_group')); return; }
     const { data, error } = await vyseAuth.signUp({
       email, password,
@@ -8116,7 +8123,7 @@ function openMatiere(id){
   zone.innerHTML = custom.length ? (`<section class="block-title"><h2>${t('my_modules_t')}</h2><div class="sub">${t('my_modules_sub')}</div></section>
     <div class="tools-grid">` + custom.map(m => `
       <div class="tool-card ${hidden.includes(m.id)?'hidden-mod':''}" onclick="openModule('${m.id}')">
-        <span class="tool-ico">${viSvg('note')}</span><div class="tool-txt"><h3>${m.title}</h3><p>${m.content.slice(0,80)}${m.content.length>80?'…':''}</p></div>
+        <span class="tool-ico">${viSvg('note')}</span><div class="tool-txt"><h3>${escapeHtml(m.title)}</h3><p>${escapeHtml(m.content.slice(0,80))}${m.content.length>80?'…':''}</p></div>
       </div>`).join('') + `</div>`) : '';
   if(id.indexOf('pm_') === 0 && currentSession){
     zone.innerHTML += `<section class="block-title"><h2>${t('chat_card_t')}</h2></section>
@@ -8536,8 +8543,8 @@ function openModule(id){
 
   const custom = (customModules[currentMatiereId]||[]).find(m => m.id === id);
   if(custom){
-    header.innerHTML = `<h2>${custom.title}</h2>`;
-    body.innerHTML = `<div class="panel"><p style="white-space:pre-wrap;">${custom.content}</p></div>`;
+    header.innerHTML = `<h2>${escapeHtml(custom.title)}</h2>`;
+    body.innerHTML = `<div class="panel"><p style="white-space:pre-wrap;">${escapeHtml(custom.content)}</p></div>`;
   }
 
   }catch(e){
@@ -8830,7 +8837,7 @@ function renderModuleManageList(){
   const hidden = hiddenModules[matId] || [];
   document.getElementById('moduleManageList').innerHTML = moduleListFor(matId).map(m => `
     <div class="manage-row">
-      <label><input type="checkbox" ${hidden.includes(m.id)?'':'checked'} onchange="toggleHiddenModule('${m.id}', this.checked)">${m.title}</label>
+      <label><input type="checkbox" ${hidden.includes(m.id)?'':'checked'} onchange="toggleHiddenModule('${m.id}', this.checked)">${escapeHtml(m.title)}</label>
       ${m.custom ? `<button class="del" onclick="deleteCustom('${m.id}')">${t('btn_delete')}</button>` : ''}
     </div>`).join('');
 }

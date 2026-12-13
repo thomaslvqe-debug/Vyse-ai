@@ -13,6 +13,10 @@
 <meta name="apple-mobile-web-app-title" content="Vyse AI">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://happy-mallard-5057.clerk.accounts.dev" crossorigin>
+<link rel="preconnect" href="https://hybnlwvrgcgwmpddnyye.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link id="dyslexiaFontLink" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5.3.0/400.css" rel="stylesheet">
 <style>
@@ -2785,12 +2789,27 @@ document.addEventListener('visibilitychange', () => { if(document.visibilityStat
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script async crossorigin="anonymous" data-clerk-publishable-key="pk_test_aGFwcHktbWFsbGFyZC01MDU3LmNsZXJrLmFjY291bnRzLmRldiQ" src="https://happy-mallard-5057.clerk.accounts.dev/npm/@clerk/clerk-js@5/dist/clerk.browser.js" type="text/javascript"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
-if(window.pdfjsLib){
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+/* Bibliothèques de lecture de fichiers (PDF, Word, PowerPoint) : chargées seulement quand un prof dépose un fichier. */
+const LIBS = {
+  pdf: { g: 'pdfjsLib', src: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+         init: () => { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; } },
+  mammoth: { g: 'mammoth', src: 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js' },
+  jszip: { g: 'JSZip', src: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js' }
+};
+const libPromises = {};
+function needLib(name){
+  const L = LIBS[name];
+  if(window[L.g]) return Promise.resolve(window[L.g]);
+  if(libPromises[name]) return libPromises[name];
+  libPromises[name] = new Promise((resolve, reject) => {
+    const el = document.createElement('script');
+    el.src = L.src; el.async = true;
+    el.onload = () => { try{ if(L.init) L.init(); }catch(e){} window[L.g] ? resolve(window[L.g]) : reject(new Error(name + ' indisponible')); };
+    el.onerror = () => { delete libPromises[name]; el.remove(); reject(new Error(name + ' indisponible (connexion ?)')); };
+    document.head.appendChild(el);
+  });
+  return libPromises[name];
 }
 /* ==========================================================
    MATIÈRES — 5 matières fictives, une couleur chacune
@@ -4577,7 +4596,7 @@ async function extractTextFromFile(file){
   const name = (file.name || '').toLowerCase();
   try{
     if(name.endsWith('.pdf')){
-      if(!window.pdfjsLib) throw new Error('pdf.js indisponible');
+      await needLib('pdf');
       const buf = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
       let text = '';
@@ -4590,13 +4609,13 @@ async function extractTextFromFile(file){
       return text.slice(0, MAX_COURSE_TEXT_CHARS);
     }
     if(name.endsWith('.docx')){
-      if(!window.mammoth) throw new Error('mammoth.js indisponible');
+      await needLib('mammoth');
       const buf = await file.arrayBuffer();
       const result = await mammoth.extractRawText({ arrayBuffer: buf });
       return (result.value || '').slice(0, MAX_COURSE_TEXT_CHARS);
     }
     if(name.endsWith('.pptx')){
-      if(!window.JSZip) throw new Error('JSZip indisponible');
+      await needLib('jszip');
       const buf = await file.arrayBuffer();
       const zip = await JSZip.loadAsync(buf);
       const num = (n, re) => parseInt(n.match(re)[1], 10);
@@ -4645,6 +4664,7 @@ async function loadMyProfModules(){
 }
 async function renderProfBody(){
   const body = document.getElementById('viewBody');
+  setTimeout(() => { needLib('pdf').catch(() => {}); }, 1500); // préchargement discret pour un dépôt instantané
   const meta = currentSession.user.user_metadata || {};
   const modules = await loadMyProfModules();
   body.innerHTML = `
@@ -4840,7 +4860,7 @@ const ILLUS_EXT = { 'image/png':'png', 'image/jpeg':'jpg', 'image/webp':'webp', 
 function illusIsPdf(f){ return (f.type || '').toLowerCase() === 'application/pdf' || /\.pdf$/i.test(f.name || ''); }
 // PDF → une image PNG par page (rendu de la page tel quel, aucune retouche), dans la limite des places restantes.
 async function illusExpandPdf(f, room){
-  if(!window.pdfjsLib) throw new Error('pdf.js indisponible');
+  await needLib('pdf');
   const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
   const out = [], base = (f.name || 'document').replace(/\.pdf$/i, '');
   const n = Math.min(pdf.numPages, Math.max(0, room));

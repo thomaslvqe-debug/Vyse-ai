@@ -2218,7 +2218,7 @@
 
   <div id="matiereHome">
     <button class="back-btn" onclick="goGeneral()" data-i18n="back_all_matieres">← Toutes les matières</button>
-    <section class="block-title"><h2 id="matTitle">Les chapitres</h2><div class="sub" data-i18n="chapters_sub">Cours condensé + 30 questions de QCM par chapitre</div></section>
+    <section class="block-title"><h2 id="matTitle">Les chapitres</h2><div class="sub" data-i18n="chapters_sub">Cours condensé + QCM par chapitre</div></section>
     <div class="trail" id="trail"></div>
     <section class="block-title"><h2 data-i18n="tools_title">Boîte à outils</h2><div class="sub" data-i18n="tools_sub">Des modules transversaux, communs à tous les chapitres</div></section>
     <div class="tools-grid" id="tools"></div>
@@ -2866,7 +2866,7 @@ tt_account:"Se connecter / créer un compte", tt_lang:"Langue", tt_teacher:"Mes 
 intro_strong:"Contenu de démonstration.", intro_text:"Les matières, résumés et questions sont des textes-témoins. Dis-moi tes vraies matières et le contenu de tes cours, et je remplace tout — la structure ne bouge pas.",
 home_title:"Mes matières", home_sub:"Chaque matière a son sentier de chapitres, ses outils et son grand QCM", matiere_chapters_count:"{n} chapitre(s) · QCM · jeux",
 back_all_matieres:"← Toutes les matières",
-back_to_home:"← Retour à l'accueil", chapters_title:"Les chapitres — {mat}", chapters_sub:"Cours condensé + 30 questions de QCM par chapitre",
+back_to_home:"← Retour à l'accueil", chapters_title:"Les chapitres — {mat}", chapters_sub:"Cours condensé + QCM par chapitre",
 tools_title:"Boîte à outils", tools_sub:"Des modules transversaux, communs à tous les chapitres",
 tool_lexique_t:"Lexique", tool_lexique_d:"Tous les termes clés, chapitre par chapitre.",
 tool_exemples_t:"Exemples", tool_exemples_d:"Des cas concrets pour illustrer chaque notion.",
@@ -2879,7 +2879,7 @@ grand_qcm_extra:", mélangées à de nouvelles questions transversales",
 grand_qcm_locked_t:"🔒 Le grand QCM", grand_qcm_locked_d:"Valide les {total} chapitres ({threshold} % minimum chacun) pour débloquer cette épreuve finale.",
 grand_qcm_lock_note:"Encore {n} chapitre(s) à valider ({validated}/{total} pour l'instant).",
 my_modules_t:"Mes modules", my_modules_sub:"Ajoutés par toi",
-trail_meta:"Cours condensé · 30 questions de QCM", trail_meta_validated:" · validé", valid_badge_tt:"Chapitre validé (80 % ou plus)",
+trail_meta:"Cours condensé · {n} questions de QCM", trail_meta_validated:" · validé", valid_badge_tt:"Chapitre validé (80 % ou plus)",
 start_qcm_btn:"Faire le QCM du chapitre ({n} questions)", validation_note:"Un score de {threshold} % ou plus valide ce chapitre et fait avancer la barre de progression de la matière.", points_cles:"Points clés",
 chapter_tag:"Chapitre {n}",
 verdict_ok:"✓ Bonne réponse", verdict_bad:"✗ Réponse attendue : {ans}", score_label:"Score : {a} / {b}",
@@ -2959,7 +2959,7 @@ tt_account:"Log in / create an account", tt_lang:"Language", tt_teacher:"My grou
 intro_strong:"Demo content.", intro_text:"The subjects, summaries and questions below are placeholder text. Tell me your real subjects and course content, and I'll replace it all — the structure stays the same.",
 home_title:"My subjects", home_sub:"Each subject has its own chapter path, tools and final quiz", matiere_chapters_count:"{n} chapter(s) · quiz · games",
 back_all_matieres:"← All subjects",
-back_to_home:"← Back to home", chapters_title:"Chapters — {mat}", chapters_sub:"Course summary + 30 quiz questions per chapter",
+back_to_home:"← Back to home", chapters_title:"Chapters — {mat}", chapters_sub:"Course summary + quiz per chapter",
 tools_title:"Toolbox", tools_sub:"Cross-chapter modules, shared across every chapter",
 tool_lexique_t:"Glossary", tool_lexique_d:"All key terms, chapter by chapter.",
 tool_exemples_t:"Examples", tool_exemples_d:"Concrete cases to illustrate each concept.",
@@ -2972,7 +2972,7 @@ grand_qcm_extra:", mixed with new cross-topic questions",
 grand_qcm_locked_t:"🔒 The final quiz", grand_qcm_locked_d:"Pass all {total} chapters ({threshold} % minimum each) to unlock this final test.",
 grand_qcm_lock_note:"{n} chapter(s) left to pass ({validated}/{total} so far).",
 my_modules_t:"My modules", my_modules_sub:"Added by you",
-trail_meta:"Course summary · 30 quiz questions", trail_meta_validated:" · passed", valid_badge_tt:"Chapter passed (80 % or more)",
+trail_meta:"Course summary · {n} quiz questions", trail_meta_validated:" · passed", valid_badge_tt:"Chapter passed (80 % or more)",
 start_qcm_btn:"Take the chapter quiz ({n} questions)", validation_note:"A score of {threshold} % or more passes this chapter and moves the subject's progress bar forward.", points_cles:"Key points",
 chapter_tag:"Chapter {n}",
 verdict_ok:"✓ Correct", verdict_bad:"✗ Expected answer: {ans}", score_label:"Score: {a} / {b}",
@@ -4706,7 +4706,7 @@ async function renderProfBody(){
   body.innerHTML = `
     <div class="panel">
       <h4 style="margin-top:0;">${t('prof_course_t')}</h4>
-      <p style="font-size:.85rem; color:#6b7280;">${t('prof_course_text', { prenom: escapeHtml(meta.prenom||''), nom: escapeHtml(meta.nom||'') })}</p>
+      <p style="font-size:.85rem; color:#6b7280;">${(meta.prenom || meta.nom) ? t('prof_course_text', { prenom: escapeHtml(meta.prenom||''), nom: escapeHtml(meta.nom||'') }) : t('prof_course_text', { prenom: escapeHtml(currentSession.user.email || ''), nom: '' })}</p>
     </div>
     <div class="panel" style="margin-top:16px;" id="profDepBox">
       <h4 style="margin-top:0;">${profDeposit.updateId ? t('upd_banner_t', { title: escapeHtml(profDeposit.updateTitle) }) : t('prof_drop_t')}</h4>
@@ -8136,7 +8136,7 @@ function openMatiere(id){
       <div class="node">${ch.num}</div>
       <div class="trail-card" onclick="openModule('${ch.id}')">
         <div class="tc-txt"><h3>${ch.title}${isValid ? `<span class="valid-badge" title="${t('valid_badge_tt')}">${viSvg('check')}</span>` : ''}</h3>
-        <div class="meta">${t('trail_meta')}${isValid ? t('trail_meta_validated') : ''}</div></div>
+        <div class="meta">${t('trail_meta', { n: (ch.qcm || []).length })}${isValid ? t('trail_meta_validated') : ''}</div></div>
         <span class="tc-go">${viSvg('chevron')}</span>
       </div>
     </div>`;

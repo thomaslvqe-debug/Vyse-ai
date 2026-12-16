@@ -1,5 +1,5 @@
 /* Vyse AI — service worker. Ne met JAMAIS en cache : Clerk, Supabase, fonctions, API. */
-const VERSION = 'vyse-v1';
+const VERSION = 'vyse-v2';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const LIB_HOSTS = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com'];
@@ -19,7 +19,8 @@ self.addEventListener('fetch', e => {
   // Navigation : réseau d'abord (toujours la dernière version), repli sur le cache hors ligne
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(r => {
-      if (r.ok) { const cp = r.clone(); caches.open(VERSION).then(c => c.put('/index.html', cp)); }
+      // Seule la page d'accueil sert de repli hors ligne (pas la page de connexion 3D chargée dans un cadre).
+      if (r.ok && (url.pathname === '/' || url.pathname === '/index.html')) { const cp = r.clone(); caches.open(VERSION).then(c => c.put('/index.html', cp)); }
       return r;
     }).catch(() => caches.match('/index.html').then(r => r || caches.match('/'))));
     return;

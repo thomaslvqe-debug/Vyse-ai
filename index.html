@@ -6,6 +6,18 @@
 <title>Vyse AI — Révisez. Progressez. Réussissez.</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRkUxNEQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRkQwMDAiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxOCIgZmlsbD0idXJsKCNnKSIvPjxwYXRoIGQ9Ik0xNi41IDIxLjUgMjguNSA0NSA0Ny41IDE2LjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBCMEIwQyIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSI0OC41IiBjeT0iNDQuNSIgcj0iNCIgZmlsbD0iIzBCMEIwQyIvPjwvc3ZnPg==">
 <meta name="theme-color" content="#FFD400">
+<meta name="description" content="Vyse AI transforme le cours du professeur en résumés, QCM, fiches de révision et test de positionnement, relus par l’enseignant avant publication.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vyse AI">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Vyse AI — Réviser à partir du cours du professeur">
+<meta property="og:description" content="Résumés, QCM, fiches et test de positionnement générés à partir du cours, relus par l’enseignant.">
+<meta property="og:url" content="https://vyse-ai-app.vercel.app/">
+<meta property="og:image" content="https://vyse-ai-app.vercel.app/icons/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Vyse AI : réviser à partir du cours du professeur">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -450,10 +462,10 @@
   .hold-btn:disabled{opacity:.5; cursor:not-allowed;}
   .hold-btn .hold-label,.hold-btn .hold-done{position:relative; display:flex; align-items:center; justify-content:center; gap:6px;}
   .hold-btn .hold-done{display:none;}
-  .hold-btn .hold-fill{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:0 14px; background:#E5484D; color:#fff; clip-path:inset(0 100% 0 0); transition:clip-path 180ms cubic-bezier(.23,1,.32,1);}
+  .hold-btn .hold-fill{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:0 14px; background:#C62828; color:#fff; clip-path:inset(0 100% 0 0); transition:clip-path 180ms cubic-bezier(.23,1,.32,1);}
   .hold-btn.is-holding .hold-fill{clip-path:inset(0 0 0 0); transition:clip-path var(--hold-ms,1600ms) linear;}
   .hold-btn[data-input="keyboard"] .hold-fill{transition-duration:0ms;}
-  .hold-btn.is-confirmed{background:#E5484D; color:#fff;}
+  .hold-btn.is-confirmed{background:#C62828; color:#fff;}
   .hold-btn.is-confirmed .hold-label,.hold-btn.is-confirmed .hold-fill{display:none;}
   .hold-btn.is-confirmed .hold-done{display:flex;}
   @media (prefers-reduced-motion: reduce){ .hold-btn .hold-fill{transition-duration:0ms !important;} }
@@ -1712,7 +1724,7 @@
   }
   #matiereHome > section.block-title:first-of-type h2, #view .view-header h2{color:var(--mk);}
   #matiereHome > section.block-title:first-of-type .sub, #view .view-header p, #view .view-header .sub,
-  #view .view-header h2 + p, #view .view-header h2 + .sub{color:var(--mk) !important; opacity:.78;}
+  #view .view-header h2 + p, #view .view-header h2 + .sub{color:var(--mk) !important; opacity:.93;}
   #view .view-header .tag, body:not(.theme-light) #view .view-header .tag{background:#0B0B0C; color:#fff;}
   #view .view-header .lesson-facts{color:var(--mk); opacity:.85;} #view .view-header .lesson-facts .vi, body.theme-light #view .view-header .lesson-facts .vi{color:var(--mk); filter:none;}
   /* pages sans couleur de cours (tableau de bord, prof…) : noir */
@@ -1955,6 +1967,12 @@
   body:not(.theme-light) #view:not([style*="--m-color"]) .view-header:has(.dh){ background:#141416; color:#fff; border:1px solid rgba(255,255,255,.08); }
   body:not(.theme-light) #view:not([style*="--m-color"]) .view-header:has(.dh) h2,
   body:not(.theme-light) #view:not([style*="--m-color"]) .view-header:has(.dh) h2 + p{ color:#fff !important; }
+
+    .exp-row{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:6px 0 12px;}
+  /* ---- contrastes (WCAG AA, 4,5:1) ---- */
+  body:not(.theme-light) .modal-box .acc-or, body:not(.theme-light) #profNote, body:not(.theme-light) .modal-box .settings-hint, body:not(.theme-light) #deleteHoldHint{color:#52525b !important;}
+  body:not(.theme-light) .modal-box p[data-i18n="acc_delete_warning"]{color:#92400e !important;}
+  body:not(.theme-light) .home-empty, body:not(.theme-light) .cls-new .lab, body:not(.theme-light) .blk-tl b, body:not(.theme-light) .ct-check small, body:not(.theme-light) #view .consent-check span{color:#9ca3af !important;}
 </style>
 </head>
 <body class="theme-light">
@@ -2460,7 +2478,7 @@
       </div>
       <div class="settings-row">
         <span data-i18n="lang_title">Langue</span>
-        <select id="settingsLangSelect" onchange="setLang(this.value)"></select>
+        <select id="settingsLangSelect" aria-label="Langue / Language" onchange="setLang(this.value)"></select>
       </div>
     </div>
 
@@ -2501,7 +2519,7 @@
 
     <div id="accountLoggedOut">
       <div id="authFormNormal">
-        <div class="stu-tabs" role="tablist">
+        <div class="stu-tabs">
           <button type="button" id="stuTabLogin" class="active" onclick="setStudentAuthTab('login')" data-i18n="tab_login">Connexion</button>
           <button type="button" id="stuTabSignup" onclick="setStudentAuthTab('signup')" data-i18n="stu_tab_signup">Créer mon compte</button>
         </div>
@@ -2898,7 +2916,7 @@ match_progress:"{n} / {total} paires trouvées", match_done:"Bravo, les {total} 
 tf_true:"Vrai", tf_false:"Faux", tf_score:"Score : {a} / {b} (sur {total} affirmations)",
 resume_general_title:"Résumé général — {mat}",
 device_title:"Avant de commencer", device_text:"Tu consultes cette page plutôt sur téléphone ou sur ordinateur ? J'adapte l'affichage en conséquence (tu pourras changer plus tard dans les réglages).", device_phone:"📱 Téléphone", device_computer:"💻 Ordinateur", device_phone_plain:"Téléphone", device_computer_plain:"Ordinateur",
-settings_title:"Réglages", av_title:"Choisis ton avatar", av_text:"Il s'affichera sur ton compte. Tu pourras le changer plus tard dans les réglages.", av_ok:"Valider", av_settings:"Mon avatar", av_saved:"Avatar enregistré.", acc_title:"Compte", acc_logged_in_as:"Connecté en tant que {email}.", acc_logout:"Se déconnecter",
+settings_title:"Réglages", exp_students:"Exporter les étudiants (CSV)", exp_profs:"Exporter les professeurs (CSV)", exp_done:"Fichier téléchargé : {n} ligne(s).", exp_yes:"oui", exp_no:"non", exp_active:"actif", exp_removed:"retiré", exp_stu_cols:"Groupe|Étudiant|Compte créé|Dernière connexion|Chapitres validés|Chapitres au total|Tentatives de QCM|Score moyen (%)|Temps passé (min)", exp_prof_cols:"Professeur|E-mail|Statut|Modules|Code créé le", av_title:"Choisis ton avatar", av_text:"Il s'affichera sur ton compte. Tu pourras le changer plus tard dans les réglages.", av_ok:"Valider", av_settings:"Mon avatar", av_saved:"Avatar enregistré.", acc_title:"Compte", acc_logged_in_as:"Connecté en tant que {email}.", acc_logout:"Se déconnecter",
 acc_delete:"Supprimer le compte", acc_delete_done:"Confirmé", acc_delete_hold:"Maintiens le bouton appuyé pour confirmer.", acc_delete_warning:"Ceci efface définitivement ton compte et toute ta progression. Action irréversible.",
 acc_delete_confirm:"Confirmer la suppression définitive", acc_delete_confirm_msg:"Clique une seconde fois pour confirmer — cette action est irréversible.",
 msg_deleting:"Suppression en cours…", msg_account_deleted:"Compte supprimé.",
@@ -2991,7 +3009,7 @@ match_progress:"{n} / {total} pairs found", match_done:"Well done, all {total} p
 tf_true:"True", tf_false:"False", tf_score:"Score: {a} / {b} (out of {total} statements)",
 resume_general_title:"Overview — {mat}",
 device_title:"Before we start", device_text:"Are you using this page mostly on a phone or on a computer? I'll adjust the layout accordingly (you can change this later in settings).", device_phone:"📱 Phone", device_computer:"💻 Computer", device_phone_plain:"Phone", device_computer_plain:"Computer",
-settings_title:"Settings", av_title:"Choose your avatar", av_text:"It will show on your account. You can change it later in the settings.", av_ok:"Confirm", av_settings:"My avatar", av_saved:"Avatar saved.", acc_title:"Account", acc_logged_in_as:"Logged in as {email}.", acc_logout:"Log out",
+settings_title:"Settings", exp_students:"Export students (CSV)", exp_profs:"Export teachers (CSV)", exp_done:"File downloaded: {n} row(s).", exp_yes:"yes", exp_no:"no", exp_active:"active", exp_removed:"removed", exp_stu_cols:"Group|Student|Account created|Last login|Chapters passed|Total chapters|Quiz attempts|Average score (%)|Time spent (min)", exp_prof_cols:"Teacher|Email|Status|Modules|Code created on", av_title:"Choose your avatar", av_text:"It will show on your account. You can change it later in the settings.", av_ok:"Confirm", av_settings:"My avatar", av_saved:"Avatar saved.", acc_title:"Account", acc_logged_in_as:"Logged in as {email}.", acc_logout:"Log out",
 acc_delete:"Delete account", acc_delete_done:"Confirmed", acc_delete_hold:"Press and hold the button to confirm.", acc_delete_warning:"This permanently erases your account and all your progress. This cannot be undone.",
 acc_delete_confirm:"Confirm permanent deletion", acc_delete_confirm_msg:"Click a second time to confirm — this action is irreversible.",
 msg_deleting:"Deleting…", msg_account_deleted:"Account deleted.",
@@ -4743,7 +4761,7 @@ async function renderProfBody(){
       <div class="dep-box wide" style="margin-top:12px;">
         <strong>${t('ct_t')}</strong>
         <p class="dep-help">${t('ct_help')}</p>
-        <select id="profCourseType" class="ct-select" onchange="profDeposit.courseType=this.value">${COURSE_TYPES.map(k => `<option value="${k}" ${profDeposit.courseType === k ? 'selected' : ''}>${escapeHtml(t('ct_' + k))}</option>`).join('')}</select>
+        <select id="profCourseType" class="ct-select" aria-label="${escapeHtml(t('ct_t'))}" onchange="profDeposit.courseType=this.value">${COURSE_TYPES.map(k => `<option value="${k}" ${profDeposit.courseType === k ? 'selected' : ''}>${escapeHtml(t('ct_' + k))}</option>`).join('')}</select>
         <label class="ct-check"><input type="checkbox" id="profMicro" ${profDeposit.microcert ? 'checked' : ''} onchange="profDeposit.microcert=this.checked"><span><b>${t('mc_label')}</b><br><small>${t('mc_help')}</small></span></label>
         <label class="ct-check"><input type="checkbox" id="profAiIllus" ${profDeposit.aiIllus ? 'checked' : ''} onchange="profDeposit.aiIllus=this.checked"><span><b>${t('ai_ill_label')}</b><br><small>${t('ai_ill_help')}</small></span></label>
       </div>
@@ -5928,6 +5946,7 @@ async function renderEtabGroupsPanel(){
       <h4 style="margin-top:0;">${t('cls_title')}</h4>
       <p style="font-size:.85rem; color:#6b7280;">${t('cls_intro')}</p>
       <div id="etabSeatUsage"></div>
+      <div class="exp-row"><button type="button" class="btn secondary" style="padding:6px 14px; font-size:.8rem;" id="etabExportStuBtn" onclick="etabExportStudents()">${t('exp_students')}</button><button type="button" class="btn secondary" style="padding:6px 14px; font-size:.8rem;" id="etabExportProfBtn" onclick="etabExportProfs()">${t('exp_profs')}</button><span class="auth-msg" id="etabExportMsg"></span></div>
       ${classes.length ? classes.map((c, i) => `
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:10px 0; border-top:1px solid #ECECEE;">
           <span><strong>${escapeHtml(c.name)}</strong> <span style="color:#6b7280; font-size:.82rem;">— ${t('cls_n_students', { n:counts[i] })}</span>
@@ -5946,6 +5965,50 @@ async function renderEtabGroupsPanel(){
     console.error('Chargement des groupes impossible :', e);
     box.innerHTML = `<h4 style="margin-top:0;">${t('cls_title')}</h4><p style="font-size:.85rem; color:var(--bad);">${escapeHtml(clsErr(e))}</p>`;
   }
+}
+/* Export CSV (ouvrable dans Excel / LibreOffice) des données de l'établissement */
+function csvDownload(name, header, rows){
+  // Une cellule qui commence par = + - @ serait lue comme une formule par Excel : on la neutralise.
+  const cell = v => { let x = v == null ? '' : String(v); if(typeof v === 'string' && /^[=+\-@\t\r]/.test(x)) x = "'" + x; return /[";\n\r]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+  const text = '\ufeff' + [header, ...rows].map(r => r.map(cell).join(';')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([text], { type:'text/csv;charset=utf-8' }));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function csvDate(iso){ return iso ? new Date(iso).toLocaleString(currentLang === 'en' ? 'en-GB' : 'fr-FR') : ''; }
+function csvStamp(){ return new Date().toISOString().slice(0, 10); }
+async function etabExportStudents(){
+  const msg = document.getElementById('etabExportMsg'), btn = document.getElementById('etabExportStuBtn');
+  if(btn) btn.disabled = true; if(msg){ msg.style.color = '#6b7280'; msg.textContent = t('msg_wait'); }
+  try{
+    const cls = await supabaseClient.from('student_classes').select('id,name').order('name');
+    if(cls.error) throw cls.error;
+    const rows = [];
+    for(const c of (cls.data || [])){
+      const r = await supabaseClient.rpc('student_class_progress', { p_class: c.id });
+      if(r.error) throw r.error;
+      (r.data || []).forEach(x => rows.push([c.name, x.label || '', x.has_account ? t('exp_yes') : t('exp_no'), csvDate(x.last_login_at), x.validated ?? 0, x.total_chapters ?? 0, x.attempts ?? 0, x.avg_pct == null ? '' : x.avg_pct, Math.round((x.seconds || 0) / 60)]));
+    }
+    csvDownload(`vyse-etudiants-${csvStamp()}.csv`, t('exp_stu_cols').split('|'), rows);
+    if(msg){ msg.style.color = 'var(--ok)'; msg.textContent = t('exp_done', { n: rows.length }); }
+  }catch(e){
+    console.error('Export impossible :', e);
+    if(msg){ msg.style.color = 'var(--bad)'; msg.textContent = clsErr(e); }
+  }finally{ if(btn) btn.disabled = false; }
+}
+async function etabExportProfs(){
+  const msg = document.getElementById('etabExportMsg'), btn = document.getElementById('etabExportProfBtn');
+  if(btn) btn.disabled = true; if(msg){ msg.style.color = '#6b7280'; msg.textContent = t('msg_wait'); }
+  try{
+    const r = await supabaseClient.rpc('etab_list_profs');
+    if(r.error) throw r.error;
+    const rows = (r.data || []).filter(x => x.user_id).map(x => [x.prof_name || x.label || '', x.prof_email || '', x.removed_at ? t('exp_removed') : t('exp_active'), x.n_modules ?? 0, csvDate(x.created_at)]);
+    csvDownload(`vyse-professeurs-${csvStamp()}.csv`, t('exp_prof_cols').split('|'), rows);
+    if(msg){ msg.style.color = 'var(--ok)'; msg.textContent = t('exp_done', { n: rows.length }); }
+  }catch(e){
+    console.error('Export impossible :', e);
+    if(msg){ msg.style.color = 'var(--bad)'; msg.textContent = clsErr(e); }
+  }finally{ if(btn) btn.disabled = false; }
 }
 async function etabCreateClass(){
   const name = document.getElementById('clsNewName').value.trim();
